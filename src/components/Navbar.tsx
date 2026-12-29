@@ -3,6 +3,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { LazyImage } from "@/components/ui/LazyImage";
+import { useAuth } from "@/contexts/AuthContext";
 import {
     Menu,
     Home,
@@ -13,15 +14,20 @@ import {
     Mail,
     Sparkles,
     Instagram,
-    Linkedin
+    Linkedin,
+    QrCode,
+    ShieldCheck,
+    LogIn
 } from "lucide-react";
 
 interface NavbarProps {
-    onOpenVolunteer: () => void;
+    onOpenAuth: () => void;
+    onOpenProfile: () => void;
 }
 
-export function Navbar({ onOpenVolunteer }: NavbarProps) {
+export function Navbar({ onOpenAuth, onOpenProfile }: NavbarProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const { user, profile } = useAuth();
 
     return (
         <>
@@ -45,12 +51,32 @@ export function Navbar({ onOpenVolunteer }: NavbarProps) {
                             <a href="#photo-dump" className="text-white/90 hover:text-[#D4AF37] transition-colors font-medium">Gallery</a>
                             <a href="#partnership" className="text-white/90 hover:text-[#D4AF37] transition-colors font-medium">Partners</a>
                             <a href="#contact" className="text-white/90 hover:text-[#D4AF37] transition-colors font-medium">Contact Us</a>
-                            <Button
-                                className="bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full px-6 shadow-lg hover:shadow-[#D4AF37]/50 transition-all"
-                                onClick={onOpenVolunteer}
-                            >
-                                Volunteer Now
-                            </Button>
+                            {user ? (
+                                <Button
+                                    className="bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full px-6 shadow-lg hover:shadow-[#D4AF37]/50 transition-all"
+                                    onClick={onOpenProfile}
+                                >
+                                    {profile?.role === "admin" ? (
+                                        <>
+                                            <ShieldCheck className="w-4 h-4 mr-2" />
+                                            Admin Portal
+                                        </>
+                                    ) : (
+                                        <>
+                                            <QrCode className="w-4 h-4 mr-2" />
+                                            My QR Pass
+                                        </>
+                                    )}
+                                </Button>
+                            ) : (
+                                <Button
+                                    className="bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full px-6 shadow-lg hover:shadow-[#D4AF37]/50 transition-all"
+                                    onClick={onOpenAuth}
+                                >
+                                    <LogIn className="w-4 h-4 mr-2" />
+                                    Sign In / Sign Up
+                                </Button>
+                            )}
                         </div>
 
                         {/* Mobile Navigation */}
@@ -108,17 +134,40 @@ export function Navbar({ onOpenVolunteer }: NavbarProps) {
                                                         </span>
                                                     </a>
                                                 ))}
-                                                {/* Mobile Volunteer Button */}
+                                                {/* Mobile Auth / Profile Button */}
                                                 <div className="mt-4">
-                                                    <Button
-                                                        className="w-full bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full py-6 shadow-md"
-                                                        onClick={() => {
-                                                            setIsOpen(false);
-                                                            onOpenVolunteer();
-                                                        }}
-                                                    >
-                                                        Volunteer Now
-                                                    </Button>
+                                                    {user ? (
+                                                        <Button
+                                                            className="w-full bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full py-6 shadow-md"
+                                                            onClick={() => {
+                                                                setIsOpen(false);
+                                                                onOpenProfile();
+                                                            }}
+                                                        >
+                                                            {profile?.role === "admin" ? (
+                                                                <>
+                                                                    <ShieldCheck className="w-4 h-4 mr-2" />
+                                                                    Admin Portal
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <QrCode className="w-4 h-4 mr-2" />
+                                                                    My QR Pass
+                                                                </>
+                                                            )}
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            className="w-full bg-[#D4AF37] hover:bg-[#C4A137] text-[#8B4513] font-bold rounded-full py-6 shadow-md"
+                                                            onClick={() => {
+                                                                setIsOpen(false);
+                                                                onOpenAuth();
+                                                            }}
+                                                        >
+                                                            <LogIn className="w-4 h-4 mr-2" />
+                                                            Sign In / Sign Up
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </nav>
                                         </div>
@@ -132,7 +181,7 @@ export function Navbar({ onOpenVolunteer }: NavbarProps) {
                                                     <a href="#" className="text-[#800020]/60 hover:text-[#D4AF37] transition-colors" aria-label="Send us an email"><Mail className="w-5 h-5" /></a>
                                                 </div>
                                                 <div className="text-right">
-                                                    <p className="text-[#D4AF37] text-xs font-serif italic font-bold">February 14, 2026</p>
+                                                    <p className="text-[#D4AF37] text-xs font-serif italic font-bold">February 14, 2027</p>
                                                     <p className="text-[#800020]/40 text-[10px] mt-1 font-medium">Kerala, India</p>
                                                 </div>
                                             </div>
